@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicles of Aetheria — Infinite Isekai 3D</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 1. WORLD GOD REINCARNATION SCREEN -->
+  <div id="reincarnation-screen" class="overlay-screen active">
+    <div class="god-panel">
+      <div class="god-badge">✦ ASTRAL REALM • WORLD GOD AETHELGARD ✦</div>
+      <h1>CHRONICLES OF AETHERIA</h1>
+      <p class="god-quote">"Your old life has ended, traveler. Spin the Wheel of Fate to claim your new birth, cheat skill, and starting relic—or defy destiny itself."</p>
+
+      <div class="fate-grid">
+        <div class="fate-card">
+          <span class="fate-label">BIRTH ORIGIN</span>
+          <h3 id="roll-origin">???</h3>
+          <p id="roll-origin-desc">Spin to reveal your family & status</p>
+        </div>
+        <div class="fate-card">
+          <span class="fate-label">LUCKY CHEAT SKILL</span>
+          <h3 id="roll-skill">???</h3>
+          <p id="roll-skill-desc">Spin to awaken your blessing</p>
+        </div>
+        <div class="fate-card">
+          <span class="fate-label">STARTING RELIC</span>
+          <h3 id="roll-relic">???</h3>
+          <p id="roll-relic-desc">Spin to claim your material gift</p>
+        </div>
+      </div>
+
+      <div class="god-actions">
+        <button id="btn-roll-fate" class="btn-secondary">🎲 Reroll Fate</button>
+        <button id="btn-start-isekai" class="btn-primary">⚔️ Reincarnate into Aetheria</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. IN-GAME ANIME HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Active Character & Party Switcher -->
+    <div class="hud-top-left">
+      <div class="party-switcher">
+        <div class="char-slot active" data-index="0" id="slot-0">
+          <span class="key-hint">1</span>
+          <div class="char-info">
+            <strong id="name-0">Hero</strong>
+            <div class="hp-bar"><div class="hp-fill" id="hp-0" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="char-slot" data-index="1" id="slot-1">
+          <span class="key-hint">2</span>
+          <div class="char-info">
+            <strong id="name-1">Lyra ♥ (Wife)</strong>
+            <div class="hp-bar"><div class="hp-fill wife" id="hp-1" style="width:100%"></div></div>
+          </div>
+        </div>
+        <div class="char-slot" data-index="2" id="slot-2">
+          <span class="key-hint">3</span>
+          <div class="char-info">
+            <strong id="name-2">Seraphina</strong>
+            <div class="hp-bar"><div class="hp-fill mage" id="hp-2" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-pill">
+        <span id="stat-gold">🪙 0 G</span>
+        <span id="stat-karma">⚖️ Karma: 0</span>
+        <span id="stat-affinity">♥ Lyra Affinity: 50</span>
+      </div>
+    </div>
+
+    <!-- Top Right: AI System Assistant ARIA-09 & FPS -->
+    <div class="hud-top-right">
+      <div class="perf-pill">
+        <span id="fps-counter">60 FPS</span>
+        <button id="btn-perf-toggle" title="Toggle Graphics Quality (Low/Med/High)">⚙️ Med</button>
+        <button id="btn-ending-check" title="View Current World-Line & Trigger Ending">🌌 Fate</button>
+      </div>
+      <div class="ai-system-box">
+        <div class="ai-header">
+          <span class="ai-dot"></span>
+          <strong>SYSTEM AI: ARIA-09</strong>
+        </div>
+        <p id="ai-message">Initializing Aetheria World-Line... Press [E] near glowing NPCs or Shrines to shape your story.</p>
+      </div>
+    </div>
+
+    <!-- Bottom Center: Controls & Interaction Prompt -->
+    <div id="interact-prompt" class="interact-prompt hidden">Press <strong>[E]</strong> to Interact</div>
+    <div class="controls-bar">
+      <span><b>WASD</b> Move</span>
+      <span><b>Space</b> Jump</span>
+      <span><b>Shift</b> Dash</span>
+      <span><b>Click / F</b> Attack</span>
+      <span><b>Tab / 1-3</b> Switch Character</span>
+      <span><b>E</b> Talk / Choice</span>
+    </div>
+  </div>
+
+  <!-- 3. BRANCHING STORY & CHOICE MODAL -->
+  <div id="dialogue-modal" class="overlay-screen hidden">
+    <div class="dialogue-box">
+      <div class="dialogue-speaker" id="dlg-speaker">NPC</div>
+      <p class="dialogue-text" id="dlg-text">...</p>
+      <div class="dialogue-choices" id="dlg-choices"></div>
+    </div>
+  </div>
+
+  <!-- 4. INFINITE ENDING EPILOGUE SCREEN -->
+  <div id="ending-screen" class="overlay-screen hidden">
+    <div class="god-panel ending-panel">
+      <div class="god-badge">✦ WORLD-LINE CONVERGENCE • INFINITE ENDING ✦</div>
+      <h1 id="ending-title">THE LEGEND OF AETHERIA</h1>
+      <p id="ending-subtitle" class="god-quote"></p>
+      <div id="ending-body" class="ending-body"></div>
+      <div class="god-actions">
+        <button id="btn-continue-world" class="btn-secondary">🌍 Keep Exploring</button>
+        <button id="btn-new-reincarnation" class="btn-primary">🔄 New Reincarnation</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+isekai-3d/node_modules/
+isekai-3d/dist/
+.DS_Store
+*.log
