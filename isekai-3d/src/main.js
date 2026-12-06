@@ -3,6 +3,7 @@ import { rollFate, STORY_NODES, generateInfiniteEnding } from './storyEngine.js'
 import { createToonGradient, buildAnimeWorld, getTerrainHeight } from './world.js';
 import { createParty } from './characters.js';
 import { spawnSmartEntities, updateSmartEntities } from './aiAgents.js';
+import { playSlashSFX, playBurstSFX, playChimeSFX } from './audio.js';
 
 // --- Game State ---
 const state = {
@@ -11,6 +12,9 @@ const state = {
   gold: 0,
   karma: 0,
   affinity: 50,
+  level: 1,
+  xp: 0,
+  kills: 0,
   tags: [],
   activeIndex: 0,
   perfMode: 'Med', // Low | Med | High
@@ -69,9 +73,26 @@ function saveOffline() {
 
 // --- HUD Helpers ---
 function updateStatsHUD() {
+  document.getElementById('stat-level').textContent = `Lv. ${state.level}`;
   document.getElementById('stat-gold').textContent = `🪙 ${state.gold.toLocaleString()} G`;
   document.getElementById('stat-karma').textContent = `⚖️ Karma: ${state.karma}`;
-  document.getElementById('stat-affinity').textContent = `♥ Lyra Affinity: ${state.affinity}`;
+  document.getElementById('stat-affinity').textContent = `♥ Lyra: ${state.affinity}`;
+  const qEl = document.getElementById('quest-text');
+  if (state.kills < 3) {
+    qEl.textContent = `Defeat Monsters (${state.kills}/3) & explore the Shrine/Castle`;
+  } else {
+    qEl.textContent = `Quest Complete! Visit the Crimson Demon Gate [E] or check Fate`;
+  }
+}
+
+function gainXP(amount) {
+  state.xp += amount;
+  if (state.xp >= state.level * 100) {
+    state.xp -= state.level * 100;
+    state.level++;
+    playChimeSFX();
+    setAIMessage(`ARIA-09: LEVEL UP! You reached Level ${state.level}! Attack power increased.`);
+  }
 }
 
 function setAIMessage(msg) {
@@ -240,7 +261,8 @@ function triggerAttack() {
   const active = party[state.activeIndex];
   if (active && active.attackTimer <= 0) {
     active.attackTimer = 0.35;
-    const dmg = 25 * (state.fate.skill.atkMult || 1);
+    playSlashSFX();
+    const dmg = 25 * (state.fate.skill.atkMult || 1) * (1 + (state.level - 1) * 0.15);
     for (const ent of smartEntities) {
       if (ent.hp > 0 && active.mesh.position.distanceTo(ent.mesh.position) < 3.2) {
         ent.hp -= dmg;
@@ -251,7 +273,9 @@ function triggerAttack() {
           ent.timer = 12;
           state.gold += 150;
           state.karma += 5;
-          setAIMessage(`ARIA-09: Defeated ${ent.name}! +150 Gold.`);
+          state.kills++;
+          gainXP(60);
+          setAIMessage(`ARIA-09: Defeated ${ent.name}! +150 Gold, +60 XP.`);
         }
         updateStatsHUD();
         saveOffline();
@@ -265,6 +289,7 @@ function triggerElementalBurst() {
   if (!active || active.burstCooldown > 0) return;
   active.burstCooldown = 5.0;
   active.attackTimer = 0.5;
+  playBurstSFX();
   let hits = 0;
   for (const ent of smartEntities) {
     if (ent.hp > 0 && active.mesh.position.distanceTo(ent.mesh.position) < 7.5) {
@@ -306,11 +331,17 @@ function animate(now) {
     fpsTimer = 0;
   }
 
-  // World animations
+  // World animations & Day/Night Sky Cycle
   world.crystal.rotation.y += dt * 1.4;
   world.skyIslands.forEach((isl, idx) => {
     isl.position.y += Math.sin(now * 0.001 + idx) * 0.006;
   });
+  const dayFactor = (Math.sin(now * 0.00004) + 1) * 0.5;
+  const dayCol = new THREE.Color(0x7cc8ff);
+  const duskCol = new THREE.Color(0x1e1b4b);
+  scene.background.lerpColors(duskCol, dayCol, dayFactor);
+  scene.fog.color.copy(scene.background);
+  world.sun.intensity = 0.4 + dayFactor * 1.1;
 
   if (state.started && party.length) {
     const active = party[state.activeIndex];
