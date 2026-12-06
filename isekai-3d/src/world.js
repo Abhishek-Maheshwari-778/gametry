@@ -186,5 +186,81 @@ export function buildAnimeWorld(scene, toonGrad) {
     radius: 5.0
   });
 
+  // 9. 3D Anime Town, Royal Solaris Castle, Guild Hall & Stone Roads
+  const stoneMat = new THREE.MeshToonMaterial({ color: 0x94a3b8, gradientMap: toonGrad });
+  const wallMat = new THREE.MeshToonMaterial({ color: 0xf1f5f9, gradientMap: toonGrad });
+  const roofBlueMat = new THREE.MeshToonMaterial({ color: 0x2563eb, gradientMap: toonGrad });
+  const roofRedMat = new THREE.MeshToonMaterial({ color: 0xe11d48, gradientMap: toonGrad });
+  const goldMat = new THREE.MeshToonMaterial({ color: 0xfbbf24, gradientMap: toonGrad });
+
+  // Stone Plaza & Main Road
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(12, 12.5, 0.25, 16), stoneMat);
+  plaza.position.set(0, getTerrainHeight(0, 0) + 0.05, 0);
+  plaza.receiveShadow = true;
+  scene.add(plaza);
+
+  const road = new THREE.Mesh(new THREE.BoxGeometry(5, 0.2, 48), stoneMat);
+  road.position.set(0, getTerrainHeight(0, 10) + 0.02, 10);
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Royal Solaris Castle (North-East)
+  const castle = new THREE.Group();
+  const keep = new THREE.Mesh(new THREE.BoxGeometry(10, 9, 10), wallMat);
+  keep.position.y = 4.5;
+  keep.castShadow = true;
+  castle.add(keep);
+  const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(7.5, 4.5, 4), roofBlueMat);
+  keepRoof.position.y = 11.2;
+  keepRoof.rotation.y = Math.PI / 4;
+  castle.add(keepRoof);
+
+  [[-5.5, -5.5], [5.5, -5.5], [-5.5, 5.5], [5.5, 5.5]].forEach(([tx, tz]) => {
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 11, 8), wallMat);
+    tower.position.set(tx, 5.5, tz);
+    tower.castShadow = true;
+    const tRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 3.2, 8), roofBlueMat);
+    tRoof.position.set(tx, 12.5, tz);
+    castle.add(tower, tRoof);
+  });
+  castle.position.set(28, getTerrainHeight(28, -20), -20);
+  scene.add(castle);
+
+  // Adventurer's Guild Hall (West of Plaza)
+  const guild = new THREE.Group();
+  const gBody = new THREE.Mesh(new THREE.BoxGeometry(8, 4.5, 6), wallMat);
+  gBody.position.y = 2.25;
+  gBody.castShadow = true;
+  const gRoof = new THREE.Mesh(new THREE.ConeGeometry(6.2, 3.2, 4), roofRedMat);
+  gRoof.position.y = 6.1;
+  gRoof.rotation.y = Math.PI / 4;
+  const gSign = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 0.3), goldMat);
+  gSign.position.set(0, 3.4, 3.15);
+  guild.add(gBody, gRoof, gSign);
+  guild.position.set(-16, getTerrainHeight(-16, 8), 8);
+  guild.rotation.y = Math.PI * 0.2;
+  scene.add(guild);
+
+  // Anime Town Houses
+  const houseSpots = [
+    [14, 22, 0.3], [-14, 22, -0.3], [22, 16, 1.2], [-22, -4, 0.8]
+  ];
+  houseSpots.forEach(([hx, hz, rot], idx) => {
+    const house = new THREE.Group();
+    const hBody = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3.2, 4.5), wallMat);
+    hBody.position.y = 1.6;
+    hBody.castShadow = true;
+    const hRoof = new THREE.Mesh(
+      new THREE.ConeGeometry(3.8, 2.4, 4),
+      idx % 2 === 0 ? roofBlueMat : roofRedMat
+    );
+    hRoof.position.y = 4.4;
+    hRoof.rotation.y = Math.PI / 4;
+    house.add(hBody, hRoof);
+    house.position.set(hx, getTerrainHeight(hx, hz), hz);
+    house.rotation.y = rot;
+    scene.add(house);
+  });
+
   return { sun, skyIslands, interactables, crystal };
 }
