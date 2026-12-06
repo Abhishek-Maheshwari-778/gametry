@@ -23,6 +23,8 @@ const state = {
 
 // --- DOM Elements ---
 const canvas = document.getElementById('game-canvas');
+const launcherScreen = document.getElementById('launcher-screen');
+const settingsModal = document.getElementById('settings-modal');
 const reincScreen = document.getElementById('reincarnation-screen');
 const hud = document.getElementById('hud');
 const dlgModal = document.getElementById('dialogue-modal');
@@ -44,6 +46,57 @@ renderFateCards();
 document.getElementById('btn-roll-fate').addEventListener('click', () => {
   state.fate = rollFate();
   renderFateCards();
+});
+
+// --- Launcher & Settings ---
+if (localStorage.getItem('aetheria_save_v1')) {
+  document.getElementById('btn-launch-continue').classList.remove('hidden');
+}
+
+document.getElementById('btn-launch-new').addEventListener('click', () => {
+  launcherScreen.classList.add('hidden');
+  reincScreen.classList.remove('hidden');
+});
+
+document.getElementById('btn-launch-continue').addEventListener('click', () => {
+  const saved = JSON.parse(localStorage.getItem('aetheria_save_v1') || 'null');
+  if (saved) {
+    state.fate = saved.fate;
+    state.gold = saved.gold;
+    state.karma = saved.karma;
+    state.affinity = saved.affinity;
+    state.tags = saved.tags || [];
+    launcherScreen.classList.add('hidden');
+    document.getElementById('btn-start-isekai').click();
+  }
+});
+
+document.getElementById('btn-launch-settings').addEventListener('click', () => {
+  settingsModal.classList.remove('hidden');
+});
+document.getElementById('btn-open-settings').addEventListener('click', () => {
+  settingsModal.classList.remove('hidden');
+});
+document.getElementById('btn-close-settings').addEventListener('click', () => {
+  const q = document.getElementById('set-quality').value;
+  state.perfMode = q;
+  if (q === 'Low') {
+    renderer.setPixelRatio(0.75);
+    renderer.shadowMap.enabled = false;
+  } else if (q === 'High') {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+  } else {
+    renderer.setPixelRatio(1.0);
+    renderer.shadowMap.enabled = true;
+  }
+  document.getElementById('btn-perf-toggle').textContent = `⚙️ ${q}`;
+  settingsModal.classList.add('hidden');
+});
+document.getElementById('btn-reset-save').addEventListener('click', () => {
+  localStorage.removeItem('aetheria_save_v1');
+  document.getElementById('btn-launch-continue').classList.add('hidden');
+  settingsModal.classList.add('hidden');
 });
 
 // --- Three.js Setup (Optimized for 60 FPS on Ryzen 3 3250U) ---

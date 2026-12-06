@@ -9,8 +9,45 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
+  <!-- 0. GAME LAUNCHER -->
+  <div id="launcher-screen" class="overlay-screen active">
+    <div class="god-panel">
+      <div class="god-badge">✦ 100% OFFLINE • 60 FPS ANIME OPEN-WORLD RPG ✦</div>
+      <h1>CHRONICLES OF AETHERIA</h1>
+      <p class="god-quote">Infinite Reincarnation • Genshin-Style Combat • Smart Living World AI</p>
+      <div class="god-actions" style="flex-direction:column; max-width:320px; margin:0 auto;">
+        <button id="btn-launch-new" class="btn-primary">⚔️ New Reincarnation</button>
+        <button id="btn-launch-continue" class="btn-secondary hidden">💾 Continue Saved World-Line</button>
+        <button id="btn-launch-settings" class="btn-secondary">⚙️ Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 0.5 SETTINGS MODAL -->
+  <div id="settings-modal" class="overlay-screen hidden" style="z-index:60;">
+    <div class="god-panel" style="max-width:460px;">
+      <div class="god-badge">⚙️ SYSTEM SETTINGS</div>
+      <div style="display:flex; flex-direction:column; gap:14px; text-align:left; margin:18px 0;">
+        <label style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Graphics Preset (Ryzen 3 3250U)</span>
+          <select id="set-quality" style="padding:6px; border-radius:6px; background:#1e293b; color:#fff; border:1px solid #475569;">
+            <option value="Low">Low (Max FPS)</option>
+            <option value="Med" selected>Med (60 FPS Balanced)</option>
+            <option value="High">High (Best Visuals)</option>
+          </select>
+        </label>
+        <label style="display:flex; justify-content:space-between; align-items:center;">
+          <span>Sound Effects (Offline Synth)</span>
+          <input type="checkbox" id="set-sfx" checked />
+        </label>
+        <button id="btn-reset-save" class="btn-secondary" style="border-color:#ef4444; color:#fca5a5;">🗑️ Delete Saved Data</button>
+      </div>
+      <button id="btn-close-settings" class="btn-primary">✓ Save & Close</button>
+    </div>
+  </div>
+
   <!-- 1. WORLD GOD REINCARNATION SCREEN -->
-  <div id="reincarnation-screen" class="overlay-screen active">
+  <div id="reincarnation-screen" class="overlay-screen hidden">
     <div class="god-panel">
       <div class="god-badge">✦ ASTRAL REALM • WORLD GOD AETHELGARD ✦</div>
       <h1>CHRONICLES OF AETHERIA</h1>
@@ -85,6 +122,7 @@
       <div class="perf-pill">
         <span id="fps-counter">60 FPS</span>
         <button id="btn-perf-toggle" title="Toggle Graphics Quality (Low/Med/High)">⚙️ Med</button>
+        <button id="btn-open-settings" title="Settings (Esc)">🔧</button>
         <button id="btn-ending-check" title="View Current World-Line & Trigger Ending">🌌 Fate</button>
       </div>
       <div class="ai-system-box">
